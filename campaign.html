@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Campaign Dashboard — Sustainable Hanover</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#edecea;min-height:100vh}
+.nav{background:#1a4a2e;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.nav-brand{display:flex;align-items:center;gap:10px;color:#f0f4e8}
+.nav-logo{width:32px;height:32px;background:#3b6d11;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#8fbd72;font-size:17px}
+.nav-name{font-size:15px;font-weight:500}
+.nav-link{padding:6px 18px;border-radius:6px;font-size:13px;color:#b5d4a0;text-decoration:none;font-family:Georgia,serif;border:1px solid rgba(255,255,255,.2)}
+.nav-link:hover{background:rgba(255,255,255,.1);color:#fff}
+.wrap{padding:2rem 1rem 4rem;max-width:1100px;margin:0 auto}
+.dash-hero{background:#1a4a2e;border-radius:14px;padding:1.5rem 2rem;margin-bottom:1.5rem;color:#f0f4e8}
+.dash-hero h1{font-size:22px;font-weight:500;margin-bottom:.25rem}
+.dash-hero p{font-size:13px;color:#b5d4a0;font-style:italic}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem}
+.kpi{background:#fff;border-radius:12px;padding:1.125rem 1.25rem;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.kpi-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:500;color:#1a4a2e;line-height:1}
+.kpi-sub{font-size:11px;color:#aaa;margin-top:4px}
+.kpi.amber .kpi-value{color:#c47a1e}
+.kpi.blue .kpi-value{color:#185fa5}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:1.5rem}
+.chart-card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.chart-card.full{grid-column:1/-1}
+.chart-title{font-size:12px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem}
+.chart-wrap{position:relative;height:200px}
+.chart-wrap.tall{height:260px}
+.outreach-card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 1px 8px rgba(0,0,0,.06);margin-bottom:1.5rem}
+.outreach-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem}
+.outreach-title{font-size:12px;font-weight:500;color:#555;text-transform:uppercase;letter-spacing:.08em}
+.filter-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-row select{border:1px solid #ddd;border-radius:6px;padding:5px 10px;font-size:12px;font-family:Georgia,serif;background:#fff;color:#333}
+.out-table{width:100%;border-collapse:collapse;font-size:12px}
+.out-table th{text-align:left;padding:7px 8px;color:#888;font-weight:500;border-bottom:1px solid #e8e6e0;white-space:nowrap}
+.out-table td{padding:7px 8px;color:#333;border-bottom:.5px solid #f0eee9;white-space:nowrap}
+.out-table tr:hover td{background:#f9f8f5}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:500}
+.badge.high{background:#c0dd97;color:#27500a}
+.badge.medium{background:#fac775;color:#633806}
+.badge.low{background:#f7c1c1;color:#791f1f}
+.badge.yes{background:#c0dd97;color:#27500a}
+.badge.no{background:#f0eee9;color:#888}
+.footer{font-size:11px;color:#aaa;text-align:center;padding:1rem 0 2rem}
+@media(max-width:600px){.charts-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo"><i class="ti ti-leaf"></i></div>
+    <span class="nav-name">Sustainable Hanover</span>
+  </div>
+  <a class="nav-link" href="index.html"><i class="ti ti-home"></i> Resident Portal</a>
+</nav>
+
+<div class="wrap">
+  <div class="dash-hero">
+    <h1><i class="ti ti-chart-dots"></i> Campaign Analytics Dashboard</h1>
+    <p>Solar outreach campaign &middot; 2,490 buildings tracked &middot; RAG scoring</p>
+  </div>
+  <div class="kpi-grid" id="kpi-grid"></div>
+  <div class="charts-grid">
+    <div class="chart-card"><p class="chart-title">Outreach Priority (RAG)</p><div class="chart-wrap"><canvas id="chart-priority"></canvas></div></div>
+    <div class="chart-card"><p class="chart-title">South-Facing Roofs</p><div class="chart-wrap"><canvas id="chart-south"></canvas></div></div>
+    <div class="chart-card"><p class="chart-title">Sun Exposure</p><div class="chart-wrap"><canvas id="chart-sun"></canvas></div></div>
+    <div class="chart-card"><p class="chart-title">Roof Orientation</p><div class="chart-wrap"><canvas id="chart-orient"></canvas></div></div>
+    <div class="chart-card full"><p class="chart-title">Energy Potential Distribution (kWh/yr per building)</p><div class="chart-wrap tall"><canvas id="chart-kwh"></canvas></div></div>
+  </div>
+  <div class="outreach-card">
+    <div class="outreach-header">
+      <span class="outreach-title"><i class="ti ti-address-book"></i> Top Properties for Outreach</span>
+      <span id="table-count" style="font-size:11px;color:#aaa"></span>
+    </div>
+    <div class="filter-row">
+      <select id="fp" onchange="renderTable()"><option value="all">All priorities</option><option value="High" selected>High only</option><option value="Medium">Medium only</option><option value="Low">Low only</option></select>
+      <select id="fs" onchange="renderTable()"><option value="all">All orientations</option><option value="true">South-facing only</option><option value="false">Non south-facing</option></select>
+      <select id="fsort" onchange="renderTable()"><option value="score">Sort: Score</option><option value="kwh">Sort: Annual energy</option><option value="savings">Sort: Savings</option><option value="payback">Sort: Payback</option></select>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="out-table">
+        <thead><tr><th>#</th><th>Address</th><th>Priority</th><th>System (kW)</th><th>kWh/yr</th><th>Annual Savings</th><th>Payback</th><th>South-Facing</th><th>Score</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Sustainable Hanover Campaign Intelligence &middot; RAG scoring &middot; pitch + orientation + snow derate</div>
+</div>
+
+<script>
+var C = {"total":2473,"south_true":1455,"south_false":1018,"priority":{"High":1412,"Medium":706,"Low":354},"sun_cat":{"Excellent (>1300 hrs)":1255,"Good (1100-1300 hrs)":805,"Limited (<1100 hrs)":413},"roof_orient":{"South":937,"Southeast":534,"Southwest":376,"East":293,"West":188,"Northeast":59,"Northwest":46,"North":40},"roof_size":{"Large (>150 m\u00b2)":1591,"Medium (80-150 m\u00b2)":559,"Small (<80 m\u00b2)":322,"Unknown":1},"total_kwh":114567300,"total_panels":255339,"total_co2":884460,"median_payback":9.0,"top_properties":[{"address":"11 ALLEN ST","priority":"High","kw":31.2,"kwh":30387,"savings":6685,"payback":9.8,"south":true,"score":12},{"address":"7 WYETH RD","priority":"High","kw":27.2,"kwh":31478,"savings":6925,"payback":8.2,"south":true,"score":12},{"address":"5 WHITE PINE OVAL","priority":"High","kw":34.0,"kwh":49847,"savings":10966,"payback":6.5,"south":true,"score":12},{"address":"6 WHITE PINE OVAL","priority":"High","kw":34.0,"kwh":49847,"savings":10966,"payback":6.5,"south":true,"score":12},{"address":"2 WILLOW SPRING CIR","priority":"High","kw":50.4,"kwh":53593,"savings":11790,"payback":9.0,"south":true,"score":12},{"address":"5 WOLFEBORO RD","priority":"High","kw":40.8,"kwh":43639,"savings":9601,"payback":8.9,"south":true,"score":12},{"address":"11 WOLFEBORO RD","priority":"High","kw":42.8,"kwh":49810,"savings":10958,"payback":8.2,"south":true,"score":12},{"address":"19 WOLFEBORO RD","priority":"High","kw":41.6,"kwh":48872,"savings":10752,"payback":8.1,"south":true,"score":12},{"address":"3 MARTIN LN","priority":"High","kw":29.2,"kwh":33742,"savings":7423,"payback":8.3,"south":true,"score":12},{"address":"4 MARTIN LN","priority":"High","kw":26.8,"kwh":30714,"savings":6757,"payback":8.3,"south":true,"score":12},{"address":"2 WOODS END RD","priority":"High","kw":46.4,"kwh":57490,"savings":12648,"payback":7.7,"south":true,"score":12},{"address":"6 MASSACHUSETTS ROW","priority":"High","kw":413.6,"kwh":499013,"savings":109783,"payback":7.9,"south":true,"score":12},{"address":"10 MASSACHUSETTS ROW","priority":"High","kw":184.0,"kwh":227080,"savings":49958,"payback":7.7,"south":true,"score":12},{"address":"12 MASSACHUSETTS ROW","priority":"High","kw":184.0,"kwh":227080,"savings":49958,"payback":7.7,"south":true,"score":12},{"address":"14 MASSACHUSETTS ROW","priority":"High","kw":184.0,"kwh":227080,"savings":49958,"payback":7.7,"south":true,"score":12},{"address":"18 MASSACHUSETTS ROW","priority":"High","kw":83.2,"kwh":100497,"savings":22110,"payback":7.9,"south":true,"score":12},{"address":"6 1/2 MITCHELL LN","priority":"High","kw":29.6,"kwh":33659,"savings":7405,"payback":8.4,"south":true,"score":12},{"address":"3 MEADOW LN","priority":"High","kw":36.0,"kwh":37509,"savings":8252,"payback":9.2,"south":true,"score":12},{"address":"13 MEADOW LN","priority":"High","kw":34.0,"kwh":37220,"savings":8189,"payback":8.7,"south":true,"score":12},{"address":"6 MARTIN LN","priority":"High","kw":31.6,"kwh":36366,"savings":8001,"payback":8.3,"south":true,"score":12},{"address":"21 MONTVIEW DR","priority":"High","kw":30.0,"kwh":30802,"savings":6777,"payback":9.3,"south":true,"score":12},{"address":"2 MOODY LN","priority":"High","kw":46.4,"kwh":46148,"savings":10153,"payback":9.6,"south":true,"score":12},{"address":"2 MONTVIEW DR","priority":"High","kw":32.8,"kwh":36321,"savings":7991,"payback":8.6,"south":true,"score":12},{"address":"3 MONTVIEW DR","priority":"High","kw":45.2,"kwh":48519,"savings":10674,"payback":8.9,"south":true,"score":12},{"address":"7 MONTVIEW DR","priority":"High","kw":36.8,"kwh":39219,"savings":8628,"payback":9.0,"south":true,"score":12},{"address":"9 MONTVIEW DR","priority":"High","kw":33.2,"kwh":35872,"savings":7892,"payback":8.8,"south":true,"score":12},{"address":"5 WEATHERBY RD","priority":"High","kw":37.2,"kwh":45106,"savings":9924,"payback":7.9,"south":true,"score":12},{"address":"8 WEATHERBY RD","priority":"High","kw":34.4,"kwh":35953,"savings":7910,"payback":9.1,"south":true,"score":12},{"address":"1 WEATHERBY TER","priority":"High","kw":37.2,"kwh":45106,"savings":9924,"payback":7.9,"south":true,"score":12},{"address":"4 WEATHERBY TER","priority":"High","kw":38.0,"kwh":36120,"savings":7947,"payback":10.0,"south":true,"score":12},{"address":"21 W WHEELOCK ST","priority":"High","kw":35.6,"kwh":33810,"savings":7438,"payback":10.1,"south":true,"score":12},{"address":"27 W WHEELOCK ST","priority":"High","kw":29.6,"kwh":37308,"savings":8208,"payback":7.6,"south":true,"score":12},{"address":"33 BLUE HERON LN","priority":"High","kw":45.2,"kwh":49049,"savings":10791,"payback":8.8,"south":true,"score":12},{"address":"104 BLUEBERRY HILL DR","priority":"High","kw":33.6,"kwh":38213,"savings":8407,"payback":8.4,"south":true,"score":12},{"address":"107 BLUEBERRY HILL DR","priority":"High","kw":52.0,"kwh":60309,"savings":13268,"payback":8.2,"south":true,"score":12},{"address":"108 BLUEBERRY HILL DR","priority":"High","kw":41.2,"kwh":49598,"savings":10912,"payback":7.9,"south":true,"score":12},{"address":"109 BLUEBERRY HILL DR","priority":"High","kw":52.0,"kwh":60309,"savings":13268,"payback":8.2,"south":true,"score":12},{"address":"113 BLUEBERRY HILL DR","priority":"High","kw":46.4,"kwh":52292,"savings":11504,"payback":8.5,"south":true,"score":12},{"address":"201-226 BROOK HOLLOW","priority":"High","kw":28.8,"kwh":33192,"savings":7302,"payback":8.3,"south":true,"score":12},{"address":"10 BRIDGMAN RD","priority":"High","kw":33.2,"kwh":38106,"savings":8383,"payback":8.3,"south":true,"score":12},{"address":"1 BROCKWAY RD","priority":"High","kw":30.8,"kwh":36153,"savings":7954,"payback":8.1,"south":true,"score":12},{"address":"14 - 15 BERRILL FARMS LN","priority":"High","kw":54.8,"kwh":61826,"savings":13602,"payback":8.5,"south":true,"score":12},{"address":"16 - 17 BERRILL FARMS LN","priority":"High","kw":56.4,"kwh":58922,"savings":12963,"payback":9.1,"south":true,"score":12},{"address":"18 BERRILL FARMS LN","priority":"High","kw":32.0,"kwh":31884,"savings":7015,"payback":9.6,"south":true,"score":12},{"address":"20 BERRILL FARMS LN","priority":"High","kw":28.4,"kwh":30605,"savings":6733,"payback":8.9,"south":true,"score":12},{"address":"7 BALCH HILL LN","priority":"High","kw":61.6,"kwh":64649,"savings":14223,"payback":9.1,"south":true,"score":12},{"address":"14 BARRETT RD","priority":"High","kw":30.8,"kwh":37247,"savings":8194,"payback":7.9,"south":true,"score":12},{"address":"2 BUCK RD","priority":"High","kw":264.8,"kwh":269229,"savings":59230,"payback":9.4,"south":true,"score":12},{"address":"15 BUCK RD","priority":"High","kw":26.8,"kwh":30161,"savings":6636,"payback":8.5,"south":true,"score":12},{"address":"19 BUCK RD","priority":"High","kw":26.8,"kwh":30161,"savings":6636,"payback":8.5,"south":true,"score":12},{"address":"6 CEMETERY LN","priority":"High","kw":100.0,"kwh":109194,"savings":24023,"payback":8.7,"south":true,"score":12},{"address":"8 CEMETERY LN","priority":"High","kw":100.0,"kwh":109194,"savings":24023,"payback":8.7,"south":true,"score":12},{"address":"47 CAMP BROOK CMN","priority":"High","kw":28.4,"kwh":31319,"savings":6890,"payback":8.7,"south":true,"score":12},{"address":"6 CAMP BROOK DR","priority":"High","kw":34.0,"kwh":36583,"savings":8048,"payback":8.9,"south":true,"score":12},{"address":"1 BUSKEY CIR","priority":"High","kw":59.6,"kwh":60968,"savings":13413,"payback":9.3,"south":true,"score":12},{"address":"10 VOX LN","priority":"High","kw":129.2,"kwh":143505,"savings":31571,"payback":8.6,"south":true,"score":12},{"address":"2 W WHEELOCK ST","priority":"High","kw":34.0,"kwh":45727,"savings":10060,"payback":7.1,"south":true,"score":12},{"address":"4 W WHEELOCK ST","priority":"High","kw":34.4,"kwh":37635,"savings":8280,"payback":8.7,"south":true,"score":12},{"address":"7 W WHEELOCK ST","priority":"High","kw":59.6,"kwh":63055,"savings":13872,"payback":9.0,"south":true,"score":12},{"address":"18 CAMP BROOK DR","priority":"High","kw":27.2,"kwh":31524,"savings":6935,"payback":8.2,"south":true,"score":12},{"address":"3 CARRIAGE LN","priority":"High","kw":30.4,"kwh":31442,"savings":6917,"payback":9.2,"south":true,"score":12},{"address":"37 W WHEELOCK ST","priority":"High","kw":27.6,"kwh":32158,"savings":7075,"payback":8.2,"south":true,"score":12},{"address":"41 W WHEELOCK ST","priority":"High","kw":28.8,"kwh":34945,"savings":7688,"payback":7.9,"south":true,"score":12},{"address":"8 W WHEELOCK ST","priority":"High","kw":30.0,"kwh":36295,"savings":7985,"payback":7.9,"south":true,"score":12},{"address":"9 W WHEELOCK ST","priority":"High","kw":144.8,"kwh":142166,"savings":31277,"payback":9.7,"south":true,"score":12},{"address":"10 W WHEELOCK ST","priority":"High","kw":33.2,"kwh":38473,"savings":8464,"payback":8.2,"south":true,"score":12},{"address":"17 W WHEELOCK ST","priority":"High","kw":34.8,"kwh":40428,"savings":8894,"payback":8.2,"south":true,"score":12},{"address":"19 W WHEELOCK ST","priority":"High","kw":38.8,"kwh":44810,"savings":9858,"payback":8.3,"south":true,"score":12},{"address":"6 MULHERRIN FARM RD","priority":"High","kw":31.2,"kwh":37653,"savings":8284,"payback":7.9,"south":true,"score":12},{"address":"4 MOODY LN","priority":"High","kw":38.0,"kwh":38353,"savings":8438,"payback":9.5,"south":true,"score":12},{"address":"5 MOODY LN","priority":"High","kw":28.8,"kwh":31716,"savings":6978,"payback":8.7,"south":true,"score":12},{"address":"8 MOODY LN","priority":"High","kw":44.4,"kwh":44312,"savings":9749,"payback":9.6,"south":true,"score":12},{"address":"165 LYME RD","priority":"High","kw":40.8,"kwh":46269,"savings":10179,"payback":8.4,"south":true,"score":12},{"address":"166 LYME RD","priority":"High","kw":50.8,"kwh":52847,"savings":11626,"payback":9.2,"south":true,"score":12},{"address":"190 LYME RD","priority":"High","kw":56.0,"kwh":60886,"savings":13395,"payback":8.8,"south":true,"score":12},{"address":"1 MULHERRIN FARM RD","priority":"High","kw":58.8,"kwh":67985,"savings":14957,"payback":8.3,"south":true,"score":12},{"address":"3 MULHERRIN FARM RD","priority":"High","kw":54.8,"kwh":56445,"savings":12418,"payback":9.3,"south":true,"score":12},{"address":"5 MULHERRIN FARM RD","priority":"High","kw":39.6,"kwh":41295,"savings":9085,"payback":9.2,"south":true,"score":12},{"address":"198 LYME RD","priority":"High","kw":60.0,"kwh":68467,"savings":15063,"payback":8.4,"south":true,"score":12},{"address":"14 MACDONALD DR","priority":"High","kw":35.2,"kwh":37142,"savings":8171,"payback":9.0,"south":true,"score":12},{"address":"25 MULHERRIN FARM RD","priority":"High","kw":37.6,"kwh":42646,"savings":9382,"payback":8.4,"south":true,"score":12},{"address":"27 MULHERRIN FARM RD","priority":"High","kw":37.2,"kwh":36178,"savings":7959,"payback":9.8,"south":true,"score":12},{"address":"6 N BALCH ST","priority":"High","kw":38.4,"kwh":44303,"savings":9747,"payback":8.3,"south":true,"score":12},{"address":"2 MAPLE ST","priority":"High","kw":53.6,"kwh":65918,"savings":14502,"payback":7.8,"south":true,"score":12},{"address":"5 MAPLE ST","priority":"High","kw":28.8,"kwh":30394,"savings":6687,"payback":9.0,"south":true,"score":12},{"address":"11 TUCK MALL","priority":"High","kw":159.6,"kwh":187108,"savings":41164,"payback":8.1,"south":true,"score":12},{"address":"12 TUCK MALL","priority":"High","kw":193.6,"kwh":217959,"savings":47951,"payback":8.5,"south":true,"score":12},{"address":"19 TUCK MALL","priority":"High","kw":334.0,"kwh":361292,"savings":79484,"payback":8.8,"south":true,"score":12},{"address":"21 TUCK MALL","priority":"High","kw":334.0,"kwh":361292,"savings":79484,"payback":8.8,"south":true,"score":12},{"address":"23 TUCK MALL","priority":"High","kw":334.0,"kwh":361292,"savings":79484,"payback":8.8,"south":true,"score":12},{"address":"25 TUCK MALL","priority":"High","kw":334.0,"kwh":361292,"savings":79484,"payback":8.8,"south":true,"score":12},{"address":"27 TUCK MALL","priority":"High","kw":334.0,"kwh":361292,"savings":79484,"payback":8.8,"south":true,"score":12},{"address":"107 TRESCOTT RD","priority":"High","kw":57.2,"kwh":69438,"savings":15277,"payback":7.9,"south":true,"score":12},{"address":"5 VALLEY RD","priority":"High","kw":36.4,"kwh":44997,"savings":9900,"payback":7.7,"south":true,"score":12},{"address":"29 TUCK MALL","priority":"High","kw":1123.2,"kwh":1327408,"savings":292030,"payback":8.1,"south":true,"score":12},{"address":"31 TUCK MALL","priority":"High","kw":1123.2,"kwh":1327408,"savings":292030,"payback":8.1,"south":true,"score":12},{"address":"1 TWIN BROOKS DR","priority":"High","kw":33.6,"kwh":30187,"savings":6641,"payback":10.6,"south":true,"score":12},{"address":"10 TUCK MALL","priority":"High","kw":193.6,"kwh":217959,"savings":47951,"payback":8.5,"south":true,"score":12},{"address":"11 CARRIAGE LN","priority":"High","kw":43.2,"kwh":40091,"savings":8820,"payback":10.3,"south":true,"score":12},{"address":"16 CARRIAGE LN","priority":"High","kw":38.4,"kwh":39273,"savings":8640,"payback":9.3,"south":true,"score":12}],"kwh_dist":[{"label":"0k","value":115},{"label":"5k","value":196},{"label":"10k","value":241},{"label":"15k","value":334},{"label":"20k","value":318},{"label":"25k","value":278},{"label":"30k","value":228},{"label":"35k","value":213},{"label":"40k","value":134},{"label":"45k","value":94},{"label":"50k","value":54},{"label":"55k","value":39},{"label":"60k","value":25},{"label":"65k","value":22},{"label":"70k","value":11},{"label":"75k","value":6}]};
+
+// KPIs
+var kpis = [
+  {label:'Total Buildings', value:C.total.toLocaleString(), sub:'in database', cls:''},
+  {label:'High Priority',   value:C.priority['High'].toLocaleString(), sub:'ready for outreach', cls:'amber'},
+  {label:'South-Facing',    value:C.south_true.toLocaleString(), sub:Math.round(C.south_true/C.total*100)+'% of total', cls:''},
+  {label:'Solar Potential', value:Math.round(C.total_kwh/1e6*10)/10+'M', sub:'kWh/yr across Hanover', cls:''},
+  {label:'Total Panels',    value:C.total_panels.toLocaleString(), sub:'possible installations', cls:'amber'},
+  {label:'CO₂ Avoided',  value:Math.round(C.total_co2/1000)+'K', sub:'tonnes over 20 years', cls:'blue'},
+];
+document.getElementById('kpi-grid').innerHTML = kpis.map(function(k){
+  return '<div class="kpi '+k.cls+'"><p class="kpi-label">'+k.label+'</p><p class="kpi-value">'+k.value+'</p><p class="kpi-sub">'+k.sub+'</p></div>';
+}).join('');
+
+var G='#107C10', A='#FFB900', R='#D83B01', LG='#8fbd72', CR='#e8e6e0';
+var defs = {responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'Georgia'},boxWidth:12}}}};
+function merge(a,b){ var r={}; for(var k in a) r[k]=a[k]; for(var k in b) r[k]=b[k]; return r; }
+
+new Chart(document.getElementById('chart-priority'),{type:'doughnut',data:{labels:['High','Medium','Low'],datasets:[{data:[C.priority['High'],C.priority['Medium'],C.priority['Low']],backgroundColor:[G,A,R],borderWidth:0}]},options:merge(defs,{cutout:'60%'})});
+new Chart(document.getElementById('chart-south'),{type:'doughnut',data:{labels:['South-facing','Other'],datasets:[{data:[C.south_true,C.south_false],backgroundColor:[G,CR],borderWidth:0}]},options:merge(defs,{cutout:'60%'})});
+
+var sunL=Object.keys(C.sun_cat), sunV=Object.values(C.sun_cat);
+new Chart(document.getElementById('chart-sun'),{type:'bar',data:{labels:sunL,datasets:[{data:sunV,backgroundColor:[R,A,G],borderRadius:6,borderWidth:0}]},options:merge(defs,{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f0eee9'}}}})});
+
+var oOrder=['South','Southwest','Southeast','East','West','Northeast','Northwest','North','Unknown'];
+var oCol={South:G,Southwest:LG,Southeast:LG,East:A,West:A,Northeast:CR,Northwest:CR,North:R,Unknown:'#ddd'};
+var oL=oOrder.filter(function(k){return C.roof_orient[k];}), oV=oL.map(function(k){return C.roof_orient[k];});
+new Chart(document.getElementById('chart-orient'),{type:'bar',data:{labels:oL,datasets:[{data:oV,backgroundColor:oL.map(function(k){return oCol[k]||CR;}),borderRadius:5,borderWidth:0}]},options:merge(defs,{plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0eee9'}}}})});
+
+new Chart(document.getElementById('chart-kwh'),{type:'bar',data:{labels:C.kwh_dist.map(function(d){return d.label+'k';}),datasets:[{data:C.kwh_dist.map(function(d){return d.value;}),backgroundColor:G,borderRadius:5,borderWidth:0}]},options:merge(defs,{plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#f0eee9'},title:{display:true,text:'Number of buildings',font:{size:11,family:'Georgia'}}}}})});
+
+function renderTable(){
+  var pf=document.getElementById('fp').value;
+  var sf=document.getElementById('fs').value;
+  var so=document.getElementById('fsort').value;
+  var rows=C.top_properties.slice();
+  if(pf!=='all') rows=rows.filter(function(r){return r.priority===pf;});
+  if(sf==='true') rows=rows.filter(function(r){return r.south===true;});
+  if(sf==='false') rows=rows.filter(function(r){return r.south===false;});
+  if(so==='kwh') rows.sort(function(a,b){return b.kwh-a.kwh;});
+  else if(so==='savings') rows.sort(function(a,b){return b.savings-a.savings;});
+  else if(so==='payback') rows.sort(function(a,b){return a.payback-b.payback;});
+  else rows.sort(function(a,b){return b.score-a.score;});
+  document.getElementById('table-count').textContent=rows.length+' properties';
+  document.getElementById('tbody').innerHTML=rows.slice(0,50).map(function(r,i){
+    return '<tr><td style="color:#aaa">'+(i+1)+'</td><td><strong>'+r.address+'</strong></td>'
+      +'<td><span class="badge '+r.priority.toLowerCase()+'">'+r.priority+'</span></td>'
+      +'<td>'+r.kw+'</td><td>'+r.kwh.toLocaleString()+'</td><td>$'+r.savings.toLocaleString()+'</td>'
+      +'<td>'+r.payback+' yrs</td>'
+      +'<td><span class="badge '+(r.south?'yes':'no')+'">'+(r.south?'Yes':'No')+'</span></td>'
+      +'<td>'+r.score+'/12</td></tr>';
+  }).join('');
+}
+renderTable();
+</script>
+</body>
+</html>
